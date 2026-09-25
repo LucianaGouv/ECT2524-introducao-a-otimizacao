@@ -1,0 +1,8 @@
+instancia,n,formulacao,solver,status,lb,ub,gap_percentual,tempo_s,observacao
+berlin52,52,MTZ,highs,solved,7542.0,7542.0,0.0,34.82249328700004,
+berlin52,52,MCF,highs,solved,7542.0,7542.0,0.0,39.611491029000035,
+kroA100,100,MTZ,highs,limit,20936.0,43515.0,51.89,1800.7618120569998,
+kroA100,100,MCF,highs,limit,0.0,,,1805.2931552950004,
+ch150,150,MTZ,highs,limit,6246.0,,,1800.97479742,
+ch150,150,MCF,highs,limit,0.0,,,1821.2589106860005,
+kroA200,200,MTZ,highs,limit,27204.0,,,1801.352682023,
