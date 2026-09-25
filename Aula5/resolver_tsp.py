@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import csv
 import gzip
 import math
@@ -76,7 +77,10 @@ def configurar_ampl() -> AMPL:
     ampl = AMPL()
     ampl.set_option("solver", SOLVER)
     if SOLVER == "highs":
-        ampl.set_option("highs_options", f"threads=1 time_limit={LIMITE_TEMPO}")
+        ampl.set_option(
+            "highs_options",
+            f"threads=1 time_limit={LIMITE_TEMPO} outlev=1",
+        )
     elif SOLVER == "gurobi":
         ampl.set_option("gurobi_options", f"threads=1 timelimit={LIMITE_TEMPO}")
     else:
@@ -96,6 +100,18 @@ def extrair_metricas(saida: str, ub: float | None) -> tuple[float | None, float 
         if achado:
             ub_log, lb, gap_percentual = map(float, achado.groups())
             return lb, ub_log, gap_percentual / 100
+
+    def numero_finito(nome: str) -> float | None:
+        achado = re.search(rf"{nome}\s+([-+0-9.eE]+|inf)", texto, flags=re.IGNORECASE)
+        if achado is None or achado.group(1).lower() == "inf":
+            return None
+        return float(achado.group(1))
+
+    lb_highs = numero_finito("Dual bound")
+    ub_highs = numero_finito("Primal bound")
+    gap_highs = numero_finito("Gap")
+    if lb_highs is not None or ub_highs is not None or gap_highs is not None:
+        return lb_highs, ub_highs, gap_highs
 
     if "optimal" in texto.lower() and ub is not None:
         return ub, ub, 0.0
@@ -134,7 +150,33 @@ def resolver(nome: str, formulacao: str) -> dict[str, object]:
         ampl.close()
 
 
+def salvar_resultados(resultados: list[dict[str, object]], destino: Path) -> None:
+    """Atualiza o CSV após cada execução concluída."""
+    with destino.open("w", newline="", encoding="utf-8") as arquivo:
+        escritor = csv.DictWriter(arquivo, fieldnames=resultados[0].keys())
+        escritor.writeheader()
+        escritor.writerows(resultados)
+
+
 def main() -> None:
+    global LIMITE_TEMPO
+
+    argumentos = argparse.ArgumentParser(description=__doc__)
+    argumentos.add_argument(
+        "--tempo",
+        type=int,
+        default=LIMITE_TEMPO,
+        help="limite de tempo do solver, em segundos (padrão: 1800)",
+    )
+    argumentos.add_argument(
+        "--saida",
+        default="resultados.csv",
+        help="nome do arquivo CSV de resultados (padrão: resultados.csv)",
+    )
+    opcoes = argumentos.parse_args()
+    LIMITE_TEMPO = opcoes.tempo
+    destino = PASTA / opcoes.saida
+
     resultados = []
     for nome in INSTANCIAS:
         for formulacao in FORMULACOES:
@@ -142,12 +184,8 @@ def main() -> None:
             resultado = resolver(nome, formulacao)
             resultados.append(resultado)
             print(resultado)
+            salvar_resultados(resultados, destino)
 
-    destino = PASTA / "resultados.csv"
-    with destino.open("w", newline="", encoding="utf-8") as arquivo:
-        escritor = csv.DictWriter(arquivo, fieldnames=resultados[0].keys())
-        escritor.writeheader()
-        escritor.writerows(resultados)
     print(f"Resultados salvos em {destino}")
 
 
