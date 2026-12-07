@@ -1,7 +1,9 @@
 # Metaheurísticas para o Problema do Caixeiro Viajante (TSPLIB)
 
 **Disciplina:** Unidade 2 — Projeto Final (UFRN)
-**Integrantes:** Rafael Goulart M. Guimarãe, Vanessa Freitas de Sousa e Luciana Gouveia Machado
+
+**Integrantes:** Luciana Gouveia Machado, Vanessa Freitas de Sousa e Rafael Goulart M. Guimarães
+
 **Instâncias avaliadas:** berlin52, kroA100, ch150, kroA200
 
 ## 1. Problema
