@@ -1,0 +1,1 @@
+Intel(R) Core(TM) Ultra 7 155H, 15.6 GiB de RAM visível, Ubuntu 24.04.3 LTS (6.6.87.2-microsoft-standard-WSL2)
